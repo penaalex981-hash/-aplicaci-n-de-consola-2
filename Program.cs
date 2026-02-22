@@ -216,59 +216,43 @@
 
 // Algunos problemas al depurar, pero con la instalacion de dotnt add package Spectre.Consola
 //dotnet restore
+
+
 using System;
-using Spectre.Console;
 
 class Program
 {
     static void Main()
     {
-        decimal monto = AnsiConsole.Ask<decimal>("Monto del préstamo:");
-        decimal tasaAnual = AnsiConsole.Ask<decimal>("Tasa anual (%):");
-        int plazo = AnsiConsole.Ask<int>("Plazo en meses:");
+        Console.Write("Monto del préstamo: ");
+        decimal monto = decimal.Parse(Console.ReadLine());
+
+        Console.Write("Tasa anual (%): ");
+        decimal tasaAnual = decimal.Parse(Console.ReadLine());
+
+        Console.Write("Plazo en meses: ");
+        int plazo = int.Parse(Console.ReadLine());
 
         decimal tasaMensual = tasaAnual / 12m / 100m;
 
-        decimal cuota = monto *
-            (tasaMensual * (decimal)Math.Pow((double)(1 + tasaMensual), plazo)) /
-            ((decimal)Math.Pow((double)(1 + tasaMensual), plazo) - 1);
-
+        decimal potencia = (decimal)Math.Pow((double)(1 + tasaMensual), plazo);
+        decimal cuota = monto * (tasaMensual * potencia) / (potencia - 1);
         cuota = Math.Round(cuota, 2);
 
         decimal saldo = monto;
-        decimal totalIntereses = 0;
 
-        var table = new Table()
-            .Border(TableBorder.Rounded)
-            .BorderColor(Color.Grey)
-            .Title("[yellow bold]TABLA DE AMORTIZACIÓN[/]");
+        Console.WriteLine("\nCuota | Pago | Interés | Capital | Saldo");
 
-        table.AddColumn("Cuota");
-        table.AddColumn("Pago", col => col.RightAligned());
-        table.AddColumn("Interés", col => col.RightAligned());
-        table.AddColumn("Abono Capital", col => col.RightAligned());
-        table.AddColumn("Saldo", col => col.RightAligned());
-
-        for (int mes = 1; mes <= plazo; mes++)
+        for (int i = 1; i <= plazo; i++)
         {
             decimal interes = Math.Round(saldo * tasaMensual, 2);
-            decimal abonoCapital = Math.Round(cuota - interes, 2);
-            saldo = Math.Round(saldo - abonoCapital, 2);
+            decimal capital = Math.Round(cuota - interes, 2);
+            saldo = Math.Round(saldo - capital, 2);
 
             if (saldo < 0)
                 saldo = 0;
 
-            totalIntereses += interes;
-
-            table.AddRow(
-                mes.ToString(),
-                cuota.ToString("N2"),
-                interes.ToString("N2"),
-                abonoCapital.ToString("N2"),
-                saldo.ToString("N2")
-            );
+            Console.WriteLine($"{i} | {cuota:N2} | {interes:N2} | {capital:N2} | {saldo:N2}");
         }
-
-        AnsiConsole.Write(table);
     }
 }
